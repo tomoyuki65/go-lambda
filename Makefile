@@ -67,13 +67,13 @@ deploy-local-event-lambda:
 		--runtime provided.al2023 \
 		--handler bootstrap \
 		--role arn:aws:iam::000000000000:role/event-lambda-role \
-		--zip-file fileb://lambda/event-lambda/function.zip
+		--zip-file fileb://src/event-lambda/function.zip
 
 # ローカル環境のlambdaを更新
 update-local-event-lambda:
 	$(AWS_LOCAL) lambda update-function-code \
 		--function-name event \
-		--zip-file fileb://lambda/event-lambda/function.zip
+		--zip-file fileb://src/event-lambda/function.zip
 
 # =====================
 # api-lambda用の定義
@@ -143,13 +143,13 @@ deploy-local-api-lambda:
 		--runtime provided.al2023 \
 		--handler bootstrap \
 		--role arn:aws:iam::000000000000:role/api-lambda-role \
-		--zip-file fileb://lambda/api-lambda/function.zip
+		--zip-file fileb://src/api-lambda/function.zip
 
 # ローカル環境のlambdaを更新
 update-local-api-lambda:
 	$(AWS_LOCAL) lambda update-function-code \
 		--function-name api \
-		--zip-file fileb://lambda/api-lambda/function.zip
+		--zip-file fileb://src/api-lambda/function.zip
 
 # Lambda Function URLの作成
 create-local-func-url-api-lambda:
