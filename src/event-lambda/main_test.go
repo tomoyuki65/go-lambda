@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/aws/aws-lambda-go/events"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestHandler(t *testing.T) {
@@ -79,12 +80,10 @@ func TestHandler(t *testing.T) {
 
 			err := handler(context.Background(), tt.event)
 
-			if tt.wantErr && err == nil {
-				t.Fatal("handler() error = nil, want error")
-			}
-
-			if !tt.wantErr && err != nil {
-				t.Fatalf("handler() error = %v, want nil", err)
+			if tt.wantErr {
+				assert.Error(t, err)
+			} else {
+				assert.NoError(t, err)
 			}
 		})
 	}
