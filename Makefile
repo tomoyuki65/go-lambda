@@ -20,12 +20,12 @@ go-mod-tidy-event-lambda:
 # フォーマット修正
 fmt-event-lambda:
 	docker compose run --rm go-lambda \
-	sh -c 'cd event-lambda && golangci-lint fmt -v ./...'
+		sh -c 'cd event-lambda && golangci-lint fmt -v ./...'
 
 # lint実行
 lint-event-lambda:
 	docker compose run --rm go-lambda \
-	sh -c 'cd event-lambda && golangci-lint run -v ./...'
+		sh -c 'cd event-lambda && golangci-lint run -v ./...'
 
 # unitテスト実行
 test-event-lambda:
@@ -85,12 +85,12 @@ go-mod-tidy-api-lambda:
 # フォーマット修正
 fmt-api-lambda:
 	docker compose run --rm go-lambda \
-	sh -c 'cd api-lambda && golangci-lint fmt -v ./...'
+		sh -c 'cd api-lambda && golangci-lint fmt -v ./...'
 
 # lint実行
 lint-api-lambda:
 	docker compose run --rm go-lambda \
-	sh -c 'cd api-lambda && golangci-lint run -v ./...'
+		sh -c 'cd api-lambda && golangci-lint run -v ./...'
 
 # unitテスト実行
 test-unit-api-lambda:
