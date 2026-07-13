@@ -15,6 +15,63 @@ AWS Lambdaを開発するためのサンプルです。
   
 <br/>
   
+## 事前準備
+  
+### 1. AWS CLIコマンドのインストール
+  
+AWS開発では、AWS CLIコマンドを利用します。  
+パッケージ管理に「Homebrew」を利用している場合は、以下のコマンドでインストール可能です。
+  
+```
+brew install awscli
+```
+  
+> ※インストール後、コマンド「aws --version」でパスが通っていることを確認して下さい。
+  
+### 2. ローカル用のAWS CLIのコンフィグ設定
+  
+AWS CLIコマンドのインストール後、以下のコマンドを実行し、
+ローカル用のコンフィング設定を追加します。  
+  
+```
+aws configure --profile local
+```
+  
+コマンド実行後、AWS Access Key IDに「test」、AWS Secret Access Keyに「test」、  
+Default region nameに「ap-northeast-1」、Default output formatに「json」のようにダミー値を設定して下さい。
+  
+```
+AWS Access Key ID [None]: test
+AWS Secret Access Key [None]: test
+Default region name [None]: ap-northeast-1
+Default output format [None]: json
+```
+  
+### 3. ローカル用のAWS CLIコマンドのエイリアス設定
+  
+次にローカル用のAWS CLIコマンドのエイリアスを設定しておくため、  
+テキストエディタなどでターミナルの設定ファイル「.zshrc」を開き、
+以下の設定を追加して下さい。  
+  
+```
+・・・
+
+# ローカル用のAWS CLIコマンドのエイリアス
+alias aws-local='aws --profile local --endpoint-url=http://localhost:4566'
+
+・・・
+```
+  
+ファイル「.zshrc」修正後、以下のコマンドを実行し、変更内容を反映して下さい。
+  
+```
+source ~/.zshrc
+```
+  
+> ※またはターミナルを再起動でも可能
+  
+<br/>
+  
 ## ローカル開発環境構築
   
 ### 1. 環境変数ファイルをリネーム
@@ -235,6 +292,48 @@ make create-local-apigateway-api-lambda
   
 <br/>
   
+## FlociにデプロイしたLambdaを試すコマンド
+  
+### 1. event-lambda用
+  
+FlociにデプロイしたLambdaを直接実行したい場合、
+以下のように「lambda invoke」コマンドを利用してデータ送信して下さい。
+  
+```
+aws-local lambda invoke \
+--function-name event \
+--cli-binary-format raw-in-base64-out \
+--payload '{"Records":[{"body":"{\"eventType\":\"LogOutput\",\"message\":\"Hello World !!\"}"}]}' \
+/dev/null
+```
+  
+### 2. api-lambda用
+  
+#### 2-1. Lambda Function URLを試す場合
+  
+Lambda Function URLを作成後に試したい場合、ログに出力される「Function URL」を利用し、  
+以下のようなcurlコマンドを実行して試せます。  
+  
+```
+curl -v http://fc838810b69534b7adf685b03c3be369.lambda-url.ap-northeast-1.localhost:4566/api/v1/hello
+```
+  
+#### 2-2. API Gatewayを試す場合
+  
+API Gatewayを作成後に試したい場合、ログに出力される「URL」を利用し、  
+以下のようなcurlコマンドを実行して試せます。  
+  
+```
+curl -v \
+--aws-sigv4 'aws:amz:ap-northeast-1:execute-api' \
+--user 'test:test' \
+'http://localhost:4566/execute-api/588397df6a/$default/api/v1/hello'
+```
+  
+> ※API GatewayのAPIを実行する場合、AWS署名を付けてリクエストを送信する必要があるため、「--aws-sigv4 'aws:amz:ap-northeast-1:execute-api'」や「--user 'test:test'」を付けてリクエスト送信する必要があります。
+  
+<br/>
+
 ## 参考記事  
 [・Go言語（Golang）とFloci（フローシー）を使ったAWS Lambda開発入門](https://golang.tomoyuki65.com/golang-floci-aws-lambda)  
   
