@@ -1,17 +1,24 @@
 package main
 
 import (
+	"context"
 	"fmt"
-	"log/slog"
 	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/aws/aws-lambda-go/lambda"
 	"github.com/awslabs/aws-lambda-go-api-proxy/httpadapter"
+	"github.com/labstack/echo/v5"
 
 	"api-lambda/internal/router"
 )
 
 func main() {
+	// コンテキスト設定
+	ctx := context.Background()
+
 	// ルーターの初期化
 	e := router.NewRouter()
 
@@ -28,8 +35,20 @@ func main() {
 		port = "8080"
 	}
 
-	// ローカル環境の場合
-	if err := e.Start(fmt.Sprintf(":%s", port)); err != nil {
-		slog.Error("failed to start server", "error", err)
+	// OSの終了シグナル(SIGINT/SIGTERM)を受け取ったらサーバーを正常終了するためのコンテキストを生成
+	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	// Echoサーバーの起動設定
+	sc := echo.StartConfig{
+		Address:         fmt.Sprintf(":%s", port),
+		GracefulTimeout: 5 * time.Second, // 終了シグナル受信後、リクエスト完了を待つ最大時間
+	}
+
+	// ローカルサーバー起動
+	e.Logger.Info("start api-lambda server")
+
+	if err := sc.Start(ctx, e); err != nil {
+		e.Logger.Error("failed to start api-lambda server", "error", err)
 	}
 }
